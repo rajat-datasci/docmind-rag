@@ -34,7 +34,7 @@ Upload → Unstructured (parse + chunk) → Mistral Embeddings → Chroma Vector
 ## Project Structure
 
 ```
-DocMind-RAG/
+docmind-rag/
 ├── app/
 │   └── docmind_app.py          # Streamlit app (main entry point)
 ├── data/
@@ -52,10 +52,12 @@ DocMind-RAG/
 
 ## Run Locally
 
+**Requirements:** Python 3.13 (see `runtime.txt`)
+
 1. Clone the repo:
    ```bash
    git clone https://github.com/rajat-datasci/docmind-rag.git
-   cd DocMind-RAG
+   cd docmind-rag
    ```
 
 2. Create and activate a virtual environment:
@@ -92,6 +94,8 @@ DocMind-RAG/
 This app is deployed on **Streamlit Community Cloud**, pointed at `app/docmind_app.py` in this repo. API keys (`MISTRAL_API_KEY`, `UNSTRUCTURED_API_KEY`) are set via Streamlit Cloud's Secrets manager rather than a committed `.env` file.
 
 🔗 Live app: https://docmind-rag-bmkya2c4sjelxcfq9yhzpd.streamlit.app/
+
+> **Note:** This deployment runs on free-tier Mistral and Unstructured API accounts, which have strict rate limits. If a request fails (especially during document processing), please wait a moment and try again.
 
 ## Future Improvements
 
