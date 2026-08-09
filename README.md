@@ -54,7 +54,7 @@ DocMind-RAG/
 
 1. Clone the repo:
    ```bash
-   git clone https://github.com/<your-username>/DocMind-RAG.git
+   git clone https://github.com/rajat-datasci/docmind-rag.git
    cd DocMind-RAG
    ```
 
@@ -91,7 +91,7 @@ DocMind-RAG/
 
 This app is deployed on **Streamlit Community Cloud**, pointed at `app/docmind_app.py` in this repo. API keys (`MISTRAL_API_KEY`, `UNSTRUCTURED_API_KEY`) are set via Streamlit Cloud's Secrets manager rather than a committed `.env` file.
 
-🔗 Live app: _link goes here once deployed_
+🔗 Live app: https://docmind-rag-bmkya2c4sjelxcfq9yhzpd.streamlit.app/
 
 ## Future Improvements
 
