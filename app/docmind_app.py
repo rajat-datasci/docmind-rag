@@ -6,6 +6,7 @@ from langchain_unstructured import UnstructuredLoader
 from langchain_mistralai import MistralAIEmbeddings, ChatMistralAI
 from langchain_chroma import Chroma
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableParallel, RunnableLambda, RunnablePassthrough
 
 load_dotenv()
 
@@ -164,6 +165,14 @@ else:
         ("human", "{question}")
     ])
 
+    def format_docs(docs):
+        return "\n\n".join([doc.page_content.strip() for doc in docs])
+
+    rag_chain = RunnableParallel({
+        "context": retriever | RunnableLambda(format_docs),
+        "question": RunnablePassthrough()
+    }) | prompt | llm
+
     query = st.text_input("Ask something about your document:")
     ask_clicked = st.button("Ask", use_container_width=True)
 
@@ -172,15 +181,12 @@ else:
             st.warning("Please enter a question first.")
         else:
             with st.spinner("Thinking..."):
+                response = rag_chain.invoke(query)
+
+                # Retrieved separately so the context viewer below can show
+                # chunk-by-chunk source attribution (the chain above only
+                # returns the final LLM response, not the intermediate docs)
                 docs = retriever.invoke(query)
-                combined_context = "\n\n".join([doc.page_content.strip() for doc in docs])
-
-                final_prompt = prompt.invoke({
-                    "context": combined_context,
-                    "question": query
-                })
-
-                response = llm.invoke(final_prompt)
 
             st.markdown(f'<div class="chat-bubble-user">🧑 {query}</div>', unsafe_allow_html=True)
             st.markdown(f'<div class="chat-bubble-ai">🤖 {response.content}</div>', unsafe_allow_html=True)

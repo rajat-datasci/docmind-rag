@@ -4,6 +4,7 @@ from langchain_mistralai import ChatMistralAI
 from langchain_mistralai import MistralAIEmbeddings
 from langchain_chroma import Chroma
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableParallel, RunnableLambda, RunnablePassthrough
 
 load_dotenv()
 
@@ -44,6 +45,13 @@ prompt = ChatPromptTemplate.from_messages([
     ("human", "{question}")
 ])
 
+def format_docs(docs):
+    return "\n\n".join([doc.page_content.strip() for doc in docs])
+
+rag_chain = RunnableParallel({
+    "context": retriever | RunnableLambda(format_docs),
+    "question": RunnablePassthrough()
+}) | prompt | llm
 
 print("\n-------- RAG SYSTEM CREATED --------")
 print("\n--------Press 0 to exit--------")
@@ -52,18 +60,8 @@ while True:
     print("\n\n")
     query = input("You : ")
 
-    if query == 0:
+    if query == "0":
         break
 
-    docs = retriever.invoke(query)
-
-    combined_context = "\n\n".join([doc.page_content.strip() for doc in docs])
-
-    final_prompt = prompt.invoke({
-        "context":combined_context,
-        "question":query
-    })
-
-    response = llm.invoke(final_prompt)
-
+    response = rag_chain.invoke(query)
     print(f"\nAI: {response.content}")
